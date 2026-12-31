@@ -1,0 +1,5 @@
+import { Play } from '../src/game/play.js'; import { View } from '../src/game/view.js'; import { Save } from '../src/game/save.js'; import { Fr } from '../src/game/frame.js'; import { Screen } from '../src/game/screen.js';
+const snd = { sfx() { }, song() { }, tape() { }, stopTape() { }, room() { } }; let scr, F = new Fr(), V = new View(), G;
+window.start = (k, o = {}) => { const save = new Save(null); if (o.all) save.d.set.all = 1; const app = { A: snd, V, save, died() { }, beaten() { }, pause() { }, map() { } }; G = window.G = new Play(app, k, o); if (o.path != null) { const P = G.map.path; G.enter(P[o.path < 0 ? P.length + o.path : o.path], null); } if (!o.title) G.titleT = 0; if (!scr) scr = window.scr = new Screen(document.querySelector('canvas'), F, o.scale || 5, true); };
+window.run = (n, f) => { const fn = f ? new Function('G', 't', 'I', f) : null; for (let t = 0; t < n; t++) { const I = { x: 0, y: 0, d: {}, p: {}, eat() { this.p = {}; } }; fn && fn(G, t, I); G.step(I); G.draw(F); } G.draw(F); scr.show(V, G.t / 60); };
+window.ready = 1;

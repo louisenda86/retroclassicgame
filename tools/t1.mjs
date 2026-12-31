@@ -1,0 +1,4 @@
+import { rig, png, sheet, snap } from './rig.mjs'; import { performance as P } from 'perf_hooks';
+const out = './', k = +(process.argv[2] || 0), R = rig(k), { G, F, I, app } = R; const S = []; let td = 0, ts = 0, n = 0;
+const path = G.map.path; for (let i = 0; i < 6; i++) { const q = path[[0, 2, 4, 7, 9, path.length - 1][i]]; const t0 = P.now(); if (i) G.enter(q, null); const tb = P.now() - t0; for (let t = 0; t < 150; t++) { I.x = (t >> 5) & 1 ? 1 : 0; I.p = {}; I.d = {}; if (t % 40 === 10) { I.p.z = 1; } I.d.z = 1; if (t % 37 === 5) I.p.x = 1; const a = P.now(); G.step(I); const b = P.now(); G.draw(F); const c = P.now(); ts += b - a; td += c - b; n++; } S.push(snap(F)); console.log('room', q.id, 'build', tb.toFixed(1), 'ms foes', G.foes.length, 'fixed', G.room.fixed, 'life', G.hero.life); }
+console.log('step', (ts / n).toFixed(3), 'draw', (td / n).toFixed(3)); sheet(S, out + 's' + k + '.png', 2, 2);

@@ -1,0 +1,4 @@
+node_modules/
+# the still boards are 81 MB of pictures. node tools/render.mjs makes them again
+boards/
+*.zip

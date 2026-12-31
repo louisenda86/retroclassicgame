@@ -1,0 +1,21 @@
+{
+  "name": "night-drop",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Ten haunted videotapes, one cassette with legs. A pixel game inside a picture tube: three.js, WebGL, no engine.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs --solo",
+    "test": "node tools/pacetest.mjs && node tools/padtest.mjs && node tools/aim.mjs && node tools/turn.mjs && node tools/traits.mjs && node tools/lessons.mjs && node tools/used.mjs --check && node tools/night.mjs 0 0 0 -1 7 0",
+    "test:page": "node tools/same.mjs && node tools/readtest.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "pngjs": "^7.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "opentype.js": "^2.0.2"
+  }
+}

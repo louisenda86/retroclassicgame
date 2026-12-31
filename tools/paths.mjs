@@ -1,0 +1,1 @@
+import { makeMap } from '../src/game/map.js'; for (let k = 0; k < 10; k++) { const m = makeMap(k); console.log(k + 1, 'rooms', m.R.size, 'main', m.path.length, 'go', m.path.map(q => q.go || '!').join('')); }

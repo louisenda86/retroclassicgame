@@ -1,0 +1,23 @@
+// The slips of paper you find. One kind for each tape: a lid, a ticket, an envelope, whatever was nearest.
+import { Px, W, H, hash, noise, clamp, mix, mul, bayer } from '../px.js'; import { NO, bake, SNOW } from './frame.js'; import { hand, handW } from '../fonts.js';
+const PAPER = [[0xd6efe2, 0x0b5a48], [0xeef0c4, 0x2f6a1c], [0xd9a765, 0x3a2008], [0xe8ecec, 0x9a1f1c], [0xfff26a, 0xb0188a], [0xe9e2f4, 0x3a3470], [0xdfeaf8, 0x2438a0], [0xe8d6a8, 0x2a1408], [0xefe4d8, 0xa81410], [0xeceef0, 0x202428]];
+export function wrap(s, w, o) { const out = []; let l = ''; for (const q of s.split(' ')) { const t = l ? l + ' ' + q : q; if (l && handW(t, o) > w) { out.push(l); l = q; } else l = t; } out.push(l); // no lonely last word
+  if (out.length > 1) { const a = out[out.length - 2].split(' '), b = out[out.length - 1]; if (!b.includes(' ') && a.length > 2) { out[out.length - 1] = a.pop() + ' ' + b; out[out.length - 2] = a.join(' '); } } return out; }
+export function slip(k, text, big) {
+  const o = { h: big ? 13 : 11, r: big ? .95 : .8, seed: k * 7 + text.length }, L = wrap(text, 212, o), lh = big ? 20 : 17, [paper, ink] = PAPER[k], pw = Math.max(150, Math.max(...L.map(s => handW(s, o))) + 40), top = k === 3 ? 18 : k === 4 ? 15 : 12, ph = L.length * lh + 14 + top, dir = hash(text.length, k) < .5 ? -1 : 1, tilt = dir * .035, w = 300, h = 130, X = (w - pw) >> 1, Y = (h - ph) >> 1;
+  return bake(w, h, w / 2, h / 2, p => {
+    const q = new Px(w, h, NO), edge = (x, y) => k === 7 ? noise(x * .16, y * .16, 5) * 7 + noise(x * .5, y * .5, 6) * 3 : k === 2 || k === 9 ? noise(x * .3, y * .3, 9) * 2.2 : 0;
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const d = Math.min(x, y, pw - 1 - x, ph - 1 - y), e = edge(x, y); if (d < e) continue; if (k === 8 && (x < 3 || x > pw - 4) && (y % 6 < 3)) continue; if (k === 3 && x > pw - 12 && x < pw - 7 && y % 9 > 2 && y % 9 < 7) continue; if (k === 6 && x > pw - 44 && bayer(x, y) < (x - pw + 44) / 60 + (noise(x * .1, y * .1, 3) - .5) * .5) continue;
+      let c = mix(paper, 0, (noise(x * .05, y * .07, k) - .4) * .10 + (y > ph - 3 ? .16 : 0)); if (y < 1) c = mix(c, 0xffffff, .5); if (k === 7) { if (d < e + 2.4) c = 0x1a0a04; else if (d < e + 5) c = mix(c, 0x8a3c10, .7); } if (k === 0 && y > ph - 13 + Math.sin(x * .11) * 2.6) c = mix(c, 0x1f8f78, y - (ph - 13 + Math.sin(x * .11) * 2.6) < 1.4 ? .55 : .22); if (k === 2 && y < 9 && x > pw * .3 && x < pw * .62) c = mix(0xb87a34, 0xffffff, (x + y * 2) % 11 < 2 ? .25 : 0); if (k === 9 && bayer(x, y) > .3 + d * .16) c = SNOW[(hash(x, y) * 5) | 0]; q.set(X + x, Y + y, c, k === 7 && d < e + 1.6 && hash(x, y) < .5 ? [0xff6a1a, .9] : .16); }
+    const put = (x, y, c, g) => { const i = (Y + y) * w + X + x; if (q.c[i] !== NO) q.set(X + x, Y + y, c, g); }, bar = (x, y, a, b, c, g) => { for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) put(x + i, y + j, c, g); };
+    if (k === 1) for (let i = 0; i < 26; i++) { put(pw - 22 + Math.round(Math.sin(i * .16) * 3), ph - 6 - i, 0x4a8a2a); if (i % 7 === 3) for (const s of [-2, -1, 1, 2]) put(pw - 22 + s + Math.round(Math.sin(i * .16) * 3), ph - 7 - i - Math.abs(s) % 2, 0x66b03a); if (i > 22) for (let a = 0; a < 10; a++) for (let z = 0; z < 2; z++) put(pw - 19 + z + Math.round(Math.cos(a * .628) * 4), ph - 32 + Math.round(Math.sin(a * .628) * 4), a & 1 ? 0xe05a90 : 0xf0a0c0); }
+    if (k === 3) { for (let i = 0; i < 4; i++) bar(10 + i * 24, 5, 18, 1, 0xb0b8bc); bar(10, 8, pw - 30, 1, 0xe04030); }
+    if (k === 4) { bar(pw - 25, 6, 17, 19, 0xffffff); bar(pw - 24, 7, 15, 17, 0x10ffff); bar(pw - 24, 17, 15, 7, 0xff10ff); bar(pw - 19, 11, 6, 6, 0xff1808); for (let i = 0; i < 3; i++) bar(pw - 44 + i * 2, 8 + i * 4, 20, 1, 0xc86a10); }
+    if (k === 5) { for (let i = 0; i < pw; i++) { const y = Math.round(Math.min(i, pw - i) * .16); if (y < 15) put(i, y, mix(paper, 0x6a6090, .4)); } for (let i = 0; i < 46; i++) put(pw - 56 + i, ph - 8 + Math.round(Math.sin(i * .2) * 3), i % 5 < 3 ? 0xe03a2a : paper); }
+    if (k === 8) { for (let i = 3; i < ph - 3; i += 3) put(20, i, 0x8a7a68); for (let i = 3; i < ph - 3; i += 3) put(pw - 21, i, 0x8a7a68); }
+    if (k !== 3 && k !== 5 && k !== 8) for (let i = 0; i < L.length; i++) for (let x = 14; x < pw - 14; x++) if (k !== 6 || x < pw - 40) put(x, top + 1 + i * lh + lh - 3, mix(paper, ink, .16));
+    L.forEach((s, i) => hand(q, s, X + 20, Y + top + i * lh, ink, o));
+    // a hand put it down, so it is never quite straight
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const sy = y - Math.round((x - w / 2) * tilt), sx = x + Math.round((y - h / 2) * tilt); if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; const i = sy * w + sx; if (q.c[i] !== NO) { p.c[y * w + x] = q.c[i]; p.g[y * w + x] = q.g[i]; } }
+  });
+}

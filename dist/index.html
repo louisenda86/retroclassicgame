@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night Drop</title>
+<meta name="claude:search" content="Night Drop is a retro pixel-art action game that plays inside an old picture tube: ten haunted videotapes, each a level with its own rule and boss, ten characters, twenty weapons and twenty powers. It is played with a PS5, Xbox or other game controller, a mouse and keyboard, only the keyboard, or touch. A how-to-play manual for beginners is built in, with tips and moving pictures. Metroidvania, platformer and top-down adventure with a CRT and VHS look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+html, body { margin: 0; height: 100%; background: #020304; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#room { position: fixed; inset: 0; display: grid; place-items: center; cursor: none; touch-action: none; outline: none; }
+#tube { display: block; width: min(100vw, 177.778vh); height: min(56.25vw, 100vh); width: min(100vw, 177.778dvh); height: min(56.25vw, 100dvh); }
+/* a phone held upright: the picture lies down, in the middle */
+@media (orientation: portrait) and (pointer: coarse) { #tube { position: absolute; left: 50%; top: 50%; width: min(100vh, 177.778vw); height: min(56.25vh, 100vw); width: min(100dvh, 177.778vw); height: min(56.25dvh, 100vw); transform: translate(-50%, -50%) rotate(90deg); } }
+#corner { position: fixed; top: 6px; right: 8px; display: flex; gap: 6px; opacity: .28; transition: opacity .3s; --claude-color: #efeada; --claude-background: transparent; }
+#corner:hover, #corner:focus-within { opacity: 1; }
+body.playing #corner { display: none; }
+#sorry { position: fixed; inset: 0; display: none; place-items: center; color: #efeada; font: 700 18px/1.6 ui-monospace, monospace; text-align: center; padding: 24px; }
+@media (prefers-reduced-motion: reduce) { #corner { transition: none; } }
+</style>
+</head>
+<body>
+<div id="room" tabindex="0" aria-label="Night Drop, a game. Press H for the manual. Arrow keys move, Z jumps or answers, X hits or goes back. A controller or a mouse works too."><canvas id="tube"></canvas></div>
+<div id="corner"><claude-comment></claude-comment><claude-share></claude-share></div>
+<div id="sorry">This tube needs WebGL, and this browser will not give it any.<br>Try another browser, or switch hardware acceleration on.</div>
+<script src="night-drop.js"></script>
+</body>
+</html>
